@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz MFP · UCAM</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f5f9;--surface:#ffffff;--card:#ffffff;--border:#e0e4ef;
+  --a1:#5146e8;--a1b:#7168ff;--a2:#0fa875;--a2b:#12c98d;
+  --accent:#5146e8;--ok:#0a9e60;--err:#d93232;--warn:#d97706;
+  --text:#1a1c2e;--muted:#6b7094;--r:14px;
+  --shadow:0 2px 12px rgba(0,0,0,.07);
+  --shadow-lg:0 6px 24px rgba(0,0,0,.10);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:18px 14px 60px;}
+body::before{content:'';position:fixed;top:-200px;right:-200px;width:600px;height:600px;background:radial-gradient(circle,rgba(81,70,232,.06) 0%,transparent 70%);pointer-events:none;z-index:0;}
+body::after{content:'';position:fixed;bottom:-150px;left:-150px;width:500px;height:500px;background:radial-gradient(circle,rgba(15,168,117,.05) 0%,transparent 70%);pointer-events:none;z-index:0;}
+.wrap{width:100%;max-width:760px;position:relative;z-index:1;}
+
+/* ── HEADER ── */
+.app-header{text-align:center;margin-bottom:22px;}
+.app-tag{display:inline-block;font-family:'Syne',sans-serif;font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;padding:4px 14px;border-radius:99px;margin-bottom:12px;}
+.app-tag.t1{color:var(--a1);background:rgba(81,70,232,.08);border:1px solid rgba(81,70,232,.2);}
+.app-tag.t2{color:var(--a2);background:rgba(15,168,117,.08);border:1px solid rgba(15,168,117,.2);}
+.app-tag.both{color:var(--warn);background:rgba(217,119,6,.08);border:1px solid rgba(217,119,6,.2);}
+h1{font-family:'Syne',sans-serif;font-size:clamp(18px,4.5vw,30px);font-weight:800;line-height:1.2;margin-bottom:5px;}
+.h1-grad1{background:linear-gradient(135deg,#1a1c2e 30%,#5146e8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.h1-grad2{background:linear-gradient(135deg,#1a1c2e 30%,#0fa875);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.h1-grad-both{background:linear-gradient(135deg,#5146e8,#0fa875);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.app-sub{color:var(--muted);font-size:12px;font-weight:300;}
+
+/* ── HOME ── */
+.subject-tabs{display:flex;gap:8px;margin-bottom:20px;}
+.stab{flex:1;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r);padding:14px 10px;text-align:center;cursor:pointer;transition:all .2s;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--muted);box-shadow:var(--shadow);}
+.stab:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg);}
+.stab.s1.active{background:rgba(81,70,232,.07);border-color:var(--a1);color:var(--a1);}
+.stab.s2.active{background:rgba(15,168,117,.07);border-color:var(--a2);color:var(--a2);}
+.stab .stab-icon{font-size:22px;display:block;margin-bottom:6px;}
+.stab .stab-sub{font-size:10px;color:var(--muted);margin-top:3px;font-family:'DM Sans',sans-serif;font-weight:300;line-height:1.3;}
+.stab.s1.active .stab-sub,.stab.s2.active .stab-sub{color:inherit;opacity:.7;}
+
+.mode-grid{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;}
+.mbtn{flex:1;min-width:120px;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r);padding:12px 8px;text-align:center;cursor:pointer;transition:all .2s;font-family:'Syne',sans-serif;font-size:11px;font-weight:700;color:var(--muted);box-shadow:var(--shadow);}
+.mbtn:hover{border-color:var(--accent);box-shadow:var(--shadow-lg);}
+.mbtn.active{border-color:var(--accent);color:var(--accent);}
+.mbtn.s1.active{background:rgba(81,70,232,.07);border-color:var(--a1);color:var(--a1);}
+.mbtn.s2.active{background:rgba(15,168,117,.07);border-color:var(--a2);color:var(--a2);}
+.mbtn .micon{font-size:18px;display:block;margin-bottom:5px;}
+.mbtn .mcount{font-size:10px;color:var(--muted);margin-top:2px;font-family:'DM Sans',sans-serif;}
+.mbtn.active .mcount,.mbtn.s1.active .mcount,.mbtn.s2.active .mcount{opacity:.7;color:inherit;}
+
+.start-btn{width:100%;border:none;border-radius:var(--r);padding:16px;font-family:'Syne',sans-serif;font-size:15px;font-weight:800;cursor:pointer;transition:all .2s;margin-bottom:8px;letter-spacing:.3px;}
+.start-btn.s1{background:linear-gradient(135deg,var(--a1),var(--a1b));color:#fff;}
+.start-btn.s2{background:linear-gradient(135deg,var(--a2),var(--a2b));color:#fff;}
+.start-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(81,70,232,.3);}
+.start-btn.s2:hover{box-shadow:0 8px 24px rgba(15,168,117,.28);}
+
+.home-info{text-align:center;font-size:11px;color:var(--muted);line-height:1.7;margin-bottom:16px;}
+.home-info b{color:var(--text);}
+
+/* ── PROGRESS ── */
+.prog-wrap{background:var(--border);border-radius:99px;height:5px;margin-bottom:9px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:99px;transition:width .4s cubic-bezier(.4,0,.2,1);}
+.prog-fill.s1{background:linear-gradient(90deg,var(--a1),#a78bfa);}
+.prog-fill.s2{background:linear-gradient(90deg,var(--a2),#34d399);}
+.prog-row{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:18px;}
+.prog-row span:last-child{font-weight:600;}
+.prog-row.s1 span:last-child{color:var(--a1);}
+.prog-row.s2 span:last-child{color:var(--a2);}
+
+/* ── STATS ── */
+.stats-row{display:flex;gap:9px;margin-bottom:18px;}
+.sp{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:10px 8px;text-align:center;box-shadow:var(--shadow);}
+.sp .v{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;}
+.sp .l{font-size:10px;color:var(--muted);margin-top:2px;}
+.sp.ok .v{color:var(--ok);} .sp.er .v{color:var(--err);} .sp.pe .v{color:var(--a1);}
+
+/* ── CARD ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:24px 20px;margin-bottom:14px;animation:slideUp .32s cubic-bezier(.4,0,.2,1);box-shadow:var(--shadow-lg);}
+@keyframes slideUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+.qnum{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:11px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.qnum.s1{color:var(--a1);} .qnum.s2{color:var(--a2);}
+.badge-auto{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;background:rgba(217,119,6,.1);color:var(--warn);border:1px solid rgba(217,119,6,.25);padding:2px 8px;border-radius:99px;}
+.qtext{font-size:15px;font-weight:500;line-height:1.55;margin-bottom:18px;color:var(--text);}
+
+/* ── OPTIONS ── */
+.opts{display:flex;flex-direction:column;gap:8px;}
+.opt{display:flex;align-items:center;gap:11px;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--r);padding:12px 14px;cursor:pointer;transition:all .2s;font-size:13px;text-align:left;color:var(--text);width:100%;position:relative;overflow:hidden;}
+.opt:hover:not(:disabled){transform:translateX(3px);box-shadow:var(--shadow);}
+.opt.s1:hover:not(:disabled){border-color:var(--a1);background:rgba(81,70,232,.04);}
+.opt.s2:hover:not(:disabled){border-color:var(--a2);background:rgba(15,168,117,.04);}
+.ol{flex-shrink:0;width:26px;height:26px;border-radius:7px;background:var(--border);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:10px;font-weight:700;transition:all .2s;color:var(--muted);}
+.ot{line-height:1.4;}
+.opt.correct{border-color:var(--ok)!important;background:rgba(10,158,96,.06);cursor:default;}
+.opt.correct .ol{background:var(--ok);color:#fff;}
+.opt.wrong{border-color:var(--err)!important;background:rgba(217,50,50,.06);cursor:default;}
+.opt.wrong .ol{background:var(--err);color:#fff;}
+.opt.neutral{opacity:.4;cursor:default;}
+.opt:disabled{pointer-events:none;}
+
+/* ── FEEDBACK ── */
+.fb{margin-top:14px;border-radius:var(--r);padding:13px 15px;font-size:12px;line-height:1.65;display:none;animation:fadeIn .28s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:translateY(0);}}
+.fb.show{display:block;}
+.fb.fok{background:rgba(10,158,96,.07);border:1px solid rgba(10,158,96,.2);color:#065f3a;}
+.fb.fer{background:rgba(217,50,50,.07);border:1px solid rgba(217,50,50,.2);color:#7f1d1d;}
+.fb strong{display:block;font-weight:700;margin-bottom:4px;font-size:11px;letter-spacing:.5px;text-transform:uppercase;}
+.fb.fok strong{color:var(--ok);} .fb.fer strong{color:var(--err);}
+
+/* ── NEXT BTN ── */
+.btn-next{display:none;width:100%;margin-top:11px;border:none;border-radius:var(--r);padding:14px;font-family:'Syne',sans-serif;font-size:13px;font-weight:800;cursor:pointer;transition:all .2s;letter-spacing:.3px;}
+.btn-next.show{display:block;animation:fadeIn .28s ease;}
+.btn-next.s1{background:linear-gradient(135deg,var(--a1),var(--a1b));color:#fff;}
+.btn-next.s2{background:linear-gradient(135deg,var(--a2),var(--a2b));color:#fff;}
+.btn-next:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(81,70,232,.25);}
+
+/* ── RESULTS ── */
+#results{display:none;text-align:center;animation:slideUp .45s cubic-bezier(.4,0,.2,1);}
+#results.show{display:block;}
+.res-score{font-family:'Syne',sans-serif;font-size:clamp(52px,13vw,82px);font-weight:800;line-height:1;margin:16px 0 6px;}
+.res-score.hi{background:linear-gradient(135deg,var(--ok),#34d399);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.res-score.mid{background:linear-gradient(135deg,#d97706,#f59e0b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.res-score.low{background:linear-gradient(135deg,var(--err),#f87171);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.res-label{font-size:16px;font-weight:500;color:var(--muted);margin-bottom:24px;}
+.res-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-bottom:20px;}
+.rbtn{width:100%;border:none;border-radius:var(--r);padding:14px;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;margin-bottom:9px;letter-spacing:.2px;}
+.rbtn.restart.s1{background:linear-gradient(135deg,var(--a1),var(--a1b));color:#fff;}
+.rbtn.restart.s2{background:linear-gradient(135deg,var(--a2),var(--a2b));color:#fff;}
+.rbtn.retry{background:linear-gradient(135deg,var(--err),#f87171);color:#fff;}
+.rbtn.review{background:transparent;color:var(--muted);border:1.5px solid var(--border)!important;}
+.rbtn.review:hover{border-color:var(--accent)!important;color:var(--accent);}
+.rbtn.home{background:transparent;color:var(--muted);border:1.5px solid var(--border)!important;font-size:12px;}
+.rbtn.home:hover{border-color:var(--a2)!important;color:var(--a2);}
+.rbtn:hover:not(.review):not(.home){transform:translateY(-2px);box-shadow:0 6px 20px rgba(81,70,232,.2);}
+
+/* ── REVIEW ── */
+.rev-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
+.rev-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;}
+.rev-back{background:transparent;color:var(--muted);border:1px solid var(--border);border-radius:9px;padding:6px 13px;font-size:11px;cursor:pointer;transition:all .2s;}
+.rev-back:hover{border-color:var(--accent);color:var(--accent);}
+.rev-item{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:10px;box-shadow:var(--shadow);}
+.rev-item .rs{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:6px;}
+.rev-item.rok{border-left:3px solid var(--ok);} .rev-item.rok .rs{color:var(--ok);}
+.rev-item.rer{border-left:3px solid var(--err);} .rev-item.rer .rs{color:var(--err);}
+.rev-item .rq{font-size:13px;font-weight:500;margin-bottom:7px;line-height:1.4;color:var(--text);}
+.rev-item .ra{font-size:11px;color:var(--muted);line-height:1.5;}
+.rev-item .ra span{color:var(--ok);font-weight:600;}
+.rev-subj-badge{display:inline-block;font-size:9px;font-weight:600;letter-spacing:1px;padding:1px 6px;border-radius:99px;margin-left:5px;vertical-align:middle;}
+.rev-subj-badge.s1{background:rgba(81,70,232,.1);color:var(--a1);}
+.rev-subj-badge.s2{background:rgba(15,168,117,.1);color:var(--a2);}
+
+footer{text-align:center;margin-top:30px;font-size:10px;color:var(--muted);}
+
+@media(max-width:500px){
+  .card{padding:16px 13px;} .opt{padding:10px 12px;font-size:12px;} .qtext{font-size:13px;}
+  .res-grid{grid-template-columns:1fr 1fr;} .subject-tabs{flex-direction:column;}
+  .mode-grid{flex-direction:column;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="app-header" id="app-header">
+  <div class="app-tag both">UCAM · MFP · INGLÉS</div>
+  <h1><span class="h1-grad-both">Quiz de Repaso</span></h1>
+  <p class="app-sub">Máster Universitario en Formación del Profesorado</p>
+</div>
+
+<!-- HOME -->
+<div id="home">
+  <p class="home-info">Selecciona la asignatura y el modo de práctica.<br>Las preguntas <b>★ Autoevaluación</b> son las del examen oficial. El orden es siempre aleatorio.</p>
+  <div class="subject-tabs">
+    <div class="stab s1 active" onclick="selectSubj('innov',this)">
+      <span class="stab-icon">💡</span>
+      Innovación en la Enseñanza de Idiomas
+      <div class="stab-sub">70 preguntas · Temas 1-4</div>
+    </div>
+    <div class="stab s2" onclick="selectSubj('inves',this)">
+      <span class="stab-icon">🔬</span>
+      Iniciación a la Investigación
+      <div class="stab-sub">70 preguntas · Unidades 1-4</div>
+    </div>
+  </div>
+  <div class="mode-grid" id="mode-grid">
+    <div class="mbtn s1 active" data-mode="all" onclick="selectMode('all',this)">
+      <span class="micon">📚</span>Todo el banco<div class="mcount">70 preguntas</div>
+    </div>
+    <div class="mbtn s1" data-mode="auto" onclick="selectMode('auto',this)">
+      <span class="micon">★</span>Solo Autoevaluación<div class="mcount">20 oficiales</div>
+    </div>
+    <div class="mbtn s1" data-mode="new" onclick="selectMode('new',this)">
+      <span class="micon">🆕</span>Solo Apuntes<div class="mcount">50 nuevas</div>
+    </div>
+  </div>
+  <button class="start-btn s1" id="start-btn" onclick="startQuiz()">Empezar →</button>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz" style="display:none">
+  <div class="prog-wrap"><div class="prog-fill s1" id="prog-fill" style="width:2%"></div></div>
+  <div class="prog-row s1" id="prog-row"><span id="prog-txt">Pregunta 1</span><span id="prog-pct">0%</span></div>
+  <div class="stats-row">
+    <div class="sp ok"><div class="v" id="s-ok">0</div><div class="l">✓ Correctas</div></div>
+    <div class="sp er"><div class="v" id="s-er">0</div><div class="l">✗ Errores</div></div>
+    <div class="sp pe"><div class="v" id="s-pe">-</div><div class="l">Restantes</div></div>
+  </div>
+  <div class="card" id="q-card">
+    <div class="qnum s1" id="q-num">PREGUNTA 1</div>
+    <div class="qtext" id="q-text"></div>
+    <div class="opts" id="opts"></div>
+    <div class="fb" id="feedback"></div>
+  </div>
+  <button class="btn-next s1" id="btn-next">Siguiente →</button>
+</div>
+
+<!-- RESULTS -->
+<div id="results">
+  <div class="app-tag t1" id="res-tag">Resultado</div>
+  <div class="res-score hi" id="res-score"></div>
+  <div class="res-label" id="res-label"></div>
+  <div class="stats-row res-grid">
+    <div class="sp ok"><div class="v" id="r-ok">0</div><div class="l">Correctas</div></div>
+    <div class="sp er"><div class="v" id="r-er">0</div><div class="l">Errores</div></div>
+    <div class="sp pe"><div class="v" id="r-pct">-</div><div class="l">Nota</div></div>
+  </div>
+  <button class="rbtn restart s1" id="rbtn-restart" onclick="restartSame()">↺ Repetir en aleatorio</button>
+  <button class="rbtn retry" id="rbtn-retry" onclick="retryFailed()" style="display:none">🔁 Repetir falladas</button>
+  <button class="rbtn review" onclick="showReview()">Ver respuestas</button>
+  <button class="rbtn home" onclick="goHome()">← Cambiar asignatura / modo</button>
+</div>
+
+<!-- REVIEW -->
+<div id="review" style="display:none">
+  <div class="rev-hdr">
+    <div class="rev-title">Revisión de respuestas</div>
+    <button class="rev-back" onclick="backToResults()">← Volver</button>
+  </div>
+  <div id="rev-list"></div>
+</div>
+
+<footer>UCAM · MFP · Inglés &nbsp;·&nbsp; Innovación en la Enseñanza de Idiomas &amp; Iniciación a la Investigación</footer>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+// BANK A — INNOVACIÓN EN LA ENSEÑANZA DE IDIOMAS (70)
+// ══════════════════════════════════════════════════════
+const INNOV = [
+// ── AUTOEVALUACIÓN (20) ──
+{src:"auto",q:"El aprendizaje cooperativo se caracteriza por:",opts:["Interdependencia positiva entre los miembros del grupo","Trabajo individual supervisado","Competición constante"],ans:0,exp:"Según Johnson y Johnson (1999), el ACOOP existe cuando hay interdependencia positiva: los alumnos sienten que pueden alcanzar sus objetivos si y solo si los otros miembros de su grupo también alcanzan los suyos."},
+{src:"auto",q:"Según el Tema 1, innovar implica:",opts:["Reducir contenidos","Crear nuevos escenarios de aprendizaje","Usar libros únicamente"],ans:1,exp:"La innovación educativa se define como el acto de ver la realidad desde una nueva perspectiva que permita transformarla, creando nuevos escenarios de aprendizaje."},
+{src:"auto",q:"El uso de wikis en clase fomenta principalmente:",opts:["Evaluación sumativa","Escritura colaborativa y construcción de conocimiento","Trabajo individual"],ans:1,exp:"Las wikis son espacios colaborativos (del hawaiano 'rápido') que permiten crear y editar contenido de forma conjunta: proyectos de investigación, glosarios temáticos y creación literaria colectiva."},
+{src:"auto",q:"Un docente innovador se caracteriza fundamentalmente por:",opts:["Aplicar metodologías de forma rígida","Priorizar la evaluación tradicional","Reflexionar sobre su práctica y adaptarla al contexto"],ans:2,exp:"El docente innovador debe plantearse constantemente preguntas críticas sobre su propia práctica. Senge (2017) señala que el profesor del siglo XXI debe 'desaprender', abandonando métodos tradicionales."},
+{src:"auto",q:"Una característica clave de las metodologías innovadoras es:",opts:["Uniformidad","Rigidez curricular","Adaptación a la diversidad del alumnado"],ans:2,exp:"La innovación didáctica implica descartar actividades uniformes y repetitivas. Ramos Sánchez (2008): la actitud de que 'con alumnos tan heterogéneos no se puede trabajar' va contra los valores de tolerancia e inclusión."},
+{src:"auto",q:"El rol del docente en metodologías activas es:",opts:["Facilitador del aprendizaje","Transmisor de contenidos","Evaluador exclusivamente"],ans:0,exp:"En el aprendizaje cooperativo el profesor actúa de guía; en el ABP pasa a ser 'facilitador'; en el aprendizaje basado en fenómenos es asesor y orientador. Viñals y Cuenca (2016): el docente debe convertirse en orientador y gestor."},
+{src:"auto",q:"Una metodología innovadora debe:",opts:["Ser rígida","Ser universal","Adaptarse al contexto educativo"],ans:2,exp:"La idea es ver la utilidad de cada manera de trabajar e innovar, aplicar, modificar y mejorar la teoría en beneficio del alumnado. Howard y Major (2004): los materiales deben estar siempre contextualizados."},
+{src:"auto",q:"La 'Internet Epistemology' se orienta principalmente a:",opts:["La evaluación crítica del conocimiento digital","El acceso rápido a la información","La producción de contenidos multimedia"],ans:0,exp:"Ursua (2014) propone la Internet Epistemology como proceso de educación epistémica que enseñe a evaluar la información en la red de manera objetiva y crítica."},
+{src:"auto",q:"La integración de TIC en el aula supone un cambio hacia un modelo:",opts:["Socioconstructivista y centrado en el alumno","Memorístico","Conductista"],ans:0,exp:"Según Wang (2005), al integrar la tecnología en la enseñanza de una LE, se pasa de un paradigma conductista a uno construccionista, donde el alumno deja de ser receptor pasivo."},
+{src:"auto",q:"¿Qué significa innovar en educación?",opts:["Repetir métodos tradicionales","Evaluar constantemente","Transformar la realidad desde una nueva perspectiva"],ans:2,exp:"Paloma Puente Ortega (2020): 'Innovar interpela, invita a cambiar la mirada y conecta con nuestra vocación de profesores'. La innovación crea nuevos escenarios de aprendizaje."},
+{src:"auto",q:"Desde una perspectiva epistemológica, innovar en educación implica:",opts:["Aumentar la cantidad de contenidos","Replantear la naturaleza del conocimiento en contextos digitales","Sustituir los libros por recursos TIC"],ans:1,exp:"Fiore (2019): la dimensión epistemológica se produce cuando se actualizan los contenidos, se reemplazan modelos clásicos y se incorporan saberes que desarrollan el pensamiento crítico-productivo."},
+{src:"auto",q:"Según Ken Robinson, la principal limitación del sistema educativo actual radica en:",opts:["La falta de contenidos digitales","La escasa formación del profesorado","Su estructura basada en modelos industriales homogéneos"],ans:2,exp:"Robinson argumenta que los modelos educativos están anclados en métodos del siglo XIX, de corte industrial, caracterizados por la impersonalidad y la homogeneidad."},
+{src:"auto",q:"El Cono de la Experiencia de Edgar Dale sugiere que:",opts:["El aprendizaje es homogéneo","La experiencia directa favorece mayor retención","La lectura es el método más eficaz"],ans:1,exp:"El Cono de la Experiencia (1946) muestra que recordamos mejor aquello que experimentamos directamente. En la base: experiencia directa y simulada (mayor retención)."},
+{src:"auto",q:"La principal diferencia entre aprendizaje cooperativo y colaborativo es:",opts:["No existen diferencias","El grado de implicación compartida en las tareas","El uso de tecnología"],ans:1,exp:"En el ACOOP cada integrante tiene una tarea específica. En el ACOL todos intervienen en todas las partes del proyecto; es la interacción conjunta la que conduce a la solución."},
+{src:"auto",q:"El aprendizaje autónomo mediante TIC implica:",opts:["Autorregulación del aprendizaje por parte del alumno","Ausencia de guía docente","Uso exclusivo de plataformas digitales"],ans:0,exp:"El aprendizaje autónomo mediante TIC implica que el alumno gestione y regule su propio proceso de aprendizaje. El docente no desaparece sino que cambia su rol a orientador."},
+{src:"auto",q:"El paso del modelo tradicional a metodologías innovadoras implica:",opts:["Eliminar la figura del docente","Reducir contenidos","Pasar de un alumno pasivo a uno activo en la construcción del conocimiento"],ans:2,exp:"El modelo tradicional, caracterizado por la pasividad del alumnado, está siendo sustituido por metodologías donde el alumno participa activamente: ABP, aula invertida, Design Thinking, aprendizaje cooperativo."},
+{src:"auto",q:"Un material didáctico eficaz debe:",opts:["Evitar interacción","Centrarse en repetición","Generar comunicación significativa"],ans:2,exp:"Howard y Major (2004): los materiales didácticos deben estimular la interacción y la comunicación, generar lenguaje, ser auténticos en términos de textos y tareas."},
+{src:"auto",q:"El diseño de actividades debe favorecer:",opts:["Memorización","Integración de habilidades lingüísticas","Uso aislado de destrezas"],ans:1,exp:"Howard y Major (2004): los materiales deben ofrecer oportunidades para el uso integrado del lenguaje, trabajando todas las destrezas de forma conjunta."},
+{src:"auto",q:"¿Cuál es el perfil del buen docente de LE según García Mata (2008)?",opts:["Domina únicamente la gramática de la LE","Buena relación con el alumnado, metodología variada y buen conocimiento de la LE","Se centra exclusivamente en el libro de texto"],ans:1,exp:"García Mata (2008) articula el perfil del buen docente en torno a tres ejes: (1) buena relación personal, (2) buena metodología sin limitarse al libro, (3) buen conocimiento de la LE y usarla siempre."},
+{src:"auto",q:"Las fases del Design Thinking en el aula son:",opts:["Planificar, ejecutar y evaluar","Empatizar, definir, idear, prototipar y testear","Leer, resumir y exponer"],ans:1,exp:"El Design Thinking tiene cinco fases: (1) Empatizar, (2) Definir, (3) Idear, (4) Prototipar y (5) Testear y comprobar."},
+// ── APUNTES (50) ──
+{src:"new",q:"¿Qué autor señalaba que innovar consiste en 'hacer extraordinario lo cotidiano'?",opts:["Ken Robinson","García Márquez","Senge"],ans:1,exp:"García Márquez señalaba que innovar consiste en hacer extraordinario lo cotidiano, ilustrando la actitud que subyace al acto de innovar en educación."},
+{src:"new",q:"Según Gómez et al. (2015), la innovación educativa incluye entre sus fases:",opts:["Solo la gestión y la evaluación","El diagnóstico, la planeación, la gestión, el seguimiento y la evaluación del impacto","La reducción de contenidos y la evaluación sumativa"],ans:1,exp:"Gómez et al. (2015): proceso organizado cuyo propósito es la transformación cualitativa de la educación, incluyendo diagnóstico, planeación, gestión, seguimiento y evaluación del impacto."},
+{src:"new",q:"La dimensión pedagógica de la innovación según Fiore (2019) consiste en:",opts:["Actualizar los contenidos de enseñanza","Contribuir a la reflexión del alumno sobre su propio aprendizaje","Modificar la planificación didáctica"],ans:1,exp:"La dimensión pedagógica implica que el docente contribuye a la reflexión que el alumno realiza sobre su propio aprendizaje y a la aplicación de los conocimientos en su transformación personal."},
+{src:"new",q:"La dimensión didáctica de la innovación implica:",opts:["Mayor rigidez en la planificación","Flexibilidad para adecuar contenidos y descartar actividades uniformes","Uso exclusivo de exámenes escritos"],ans:1,exp:"La innovación didáctica se produce cuando el espacio curricular otorga al docente flexibilidad y le permite adecuar los contenidos, descartando actividades uniformes y repetitivas."},
+{src:"new",q:"La Institución Libre de Enseñanza (1876-1936) estaba inspirada en:",opts:["La filosofía conductista","La filosofía krausista","Las teorías de Ken Robinson"],ans:1,exp:"Fue un proyecto pedagógico desarrollado en España durante medio siglo, inspirado en la filosofía krausista, que influyó en avances como la incorporación de la mujer a la universidad."},
+{src:"new",q:"Según Senge (2017), lo primero que debe hacer el profesor del siglo XXI es:",opts:["Aprender más contenidos","Desaprender los métodos pedagógicos tradicionales","Especializarse en tecnología"],ans:1,exp:"Senge (2017): el profesor del siglo XXI tiene que enseñar lo que no sabe, y lo primero que debe hacer es desaprender, abandonando los métodos pedagógicos tradicionales."},
+{src:"new",q:"¿Cuál de las siguientes es una tendencia educativa identificada por Calderón Solís y Loja Tacuri (2018)?",opts:["Aprendizaje memorístico","Personalización del aprendizaje","Evaluación únicamente sumativa"],ans:1,exp:"Calderón Solís y Loja Tacuri (2018) identifican la Personalización del aprendizaje, posibilidad digital que permite mejorar la calidad de la enseñanza y atender la diversidad."},
+{src:"new",q:"Según Rodríguez-Pérez (2012), ¿qué tipo de motivación del docente proviene del placer por enseñar?",opts:["Motivación extrínseca","Motivación intrínseca","Motivación instrumental"],ans:1,exp:"Rodríguez-Pérez (2012) distingue entre motivación intrínseca —el placer por enseñar— y motivación extrínseca —los premios y satisfacciones recibidos del alumnado—."},
+{src:"new",q:"Según García Mata (2008), ¿cuál es el mayor error del profesor de LE en España?",opts:["No usar gramática en clase","Limitarse exclusivamente al libro de texto","No evaluar a los alumnos"],ans:1,exp:"García Mata (2008): el mayor error del profesor de LE en España es limitarse exclusivamente a seguir el libro de texto, en lugar de diversificar recursos y metodologías."},
+{src:"new",q:"Cuando el docente no usa la LE en clase y recurre a la lengua materna genera:",opts:["Mayor comprensión del alumnado","Un círculo vicioso que priva al alumnado del input necesario","Una mejora en el rendimiento académico"],ans:1,exp:"García Mata: el docente percibe que los alumnos no le comprenden, concluye que no tienen nivel, opta por la L1 y así priva al alumnado del input necesario para mejorar."},
+{src:"new",q:"¿Qué efecto tiene la risa en el aula, según Fernández y Francia (1995)?",opts:["Distrae al alumnado","Incrementa neurotransmisores que favorecen la atención y memoria","Solo tiene efectos físicos"],ans:1,exp:"Fernández y Francia (1995): la risa actúa contra la rigidez, beneficia el sistema cardiovascular e incrementa los neurotransmisores que favorecen los estados de atención y memoria."},
+{src:"new",q:"Las barreras para innovar identificadas por Ramos Sánchez (2008) incluyen:",opts:["La falta de pizarras digitales","El individualismo docente y la actitud negativa ante la heterogeneidad","El exceso de tiempo libre del docente"],ans:1,exp:"Ramos Sánchez (2008): no saber trabajar en equipo y la actitud de que 'con alumnos tan heterogéneos no se puede trabajar' va en contra de los valores de tolerancia e inclusión."},
+{src:"new",q:"Según Wang (2005), integrar la tecnología en la enseñanza de LE supone pasar a un paradigma:",opts:["Cognitivista","Construccionista","Memorístico"],ans:1,exp:"Wang (2005): al integrar la tecnología en la enseñanza de una LE, se pasa de un paradigma conductista a uno construccionista, donde el alumno protagoniza su propio aprendizaje."},
+{src:"new",q:"¿Qué porcentaje de profesores europeos utiliza las TIC para preparar sus clases?",opts:["60%","75%","90%"],ans:2,exp:"Según los apuntes, una abrumadora mayoría de profesores en Europa (90%) utiliza las TIC para preparar sus clases."},
+{src:"new",q:"La ISTE creó sus estándares docentes para tecnología en:",opts:["2000","2005","2008"],ans:2,exp:"La Sociedad Internacional para la Tecnología en la Educación (ISTE) creó en 2008 los estándares para los docentes, que incluyen creatividad e innovación, comunicación y colaboración, entre otros."},
+{src:"new",q:"El PLE (Personal Learning Environment) promueve:",opts:["Aprendizaje formal dentro del aula","Una manera más informal de entender el aprendizaje, fuera de las aulas","La evaluación sumativa digital"],ans:1,exp:"El PLE y el PLN promueven una manera diferente de entender el aprendizaje, más informal, fuera de las aulas, cambiando el papel de las TIC en la educación."},
+{src:"new",q:"Según Adell y Castañeda (2010), ¿cuál NO es una de las categorías del PLE?",opts:["De acceso a la información","De evaluación del aprendizaje","De relación con otros"],ans:1,exp:"Adell y Castañeda (2010) identifican tres grupos: herramientas de acceso a la información, de creación y edición de información, y de relación con otros. 'De evaluación' no es una categoría."},
+{src:"new",q:"La primera wiki fue desarrollada en 1994 por:",opts:["Jimmy Wales","Ward Cunningham","Tim Berners-Lee"],ans:1,exp:"La primera wiki fue desarrollada en 1994 por Ward Cunningham. En 2001 surge el mayor proyecto colaborativo: Wikipedia."},
+{src:"new",q:"LyricsTraining permite aprender idiomas a través de:",opts:["Realidad virtual","La música y vídeos musicales","Escape rooms digitales"],ans:1,exp:"LyricsTraining es una plataforma para el aprendizaje de idiomas a través de la música, practicando la comprensión oral y vocabulario mediante vídeos musicales y letras de canciones."},
+{src:"new",q:"¿Qué herramienta de IA está diseñada específicamente para mejorar la pronunciación en inglés?",opts:["Grammarly","Cerego","Elsa Speak"],ans:2,exp:"Elsa Speak es una aplicación diseñada para mejorar la pronunciación en inglés mediante IA. Analiza el habla del usuario y proporciona retroalimentación detallada sobre cada sonido."},
+{src:"new",q:"Cerego utiliza IA junto a una técnica concreta para mejorar la retención. ¿Cuál?",opts:["Gamificación con puntos","Repetición espaciada","Inmersión total sin traducción"],ans:1,exp:"Cerego usa IA y la repetición espaciada para mejorar la retención de información a largo plazo, ajustando los intervalos de repaso según el rendimiento del estudiante."},
+{src:"new",q:"Según Eurydice (2011), ¿de qué depende principalmente el impacto de las TIC?",opts:["Del número de dispositivos disponibles","De la capacidad del maestro para sacarles el mejor provecho pedagógico","Del tipo de software utilizado"],ans:1,exp:"Eurydice (2011): el impacto de las TIC depende en gran medida de la capacidad del maestro para sacarles el mejor provecho con fines pedagógicos."},
+{src:"new",q:"Una posible desventaja del uso de las TIC en el aula es:",opts:["Que incrementan la creatividad","Que fomentan el trabajo colaborativo","Que las habilidades tecnológicas son un prerrequisito"],ans:2,exp:"Entre las posibles desventajas de las TIC: que las habilidades tecnológicas son un prerrequisito, la familiarización con el software, las barreras económicas y los problemas técnicos."},
+{src:"new",q:"¿En qué década surge el Aprendizaje Basado en Tareas (ABT)?",opts:["1970","1980","1990"],ans:1,exp:"El enfoque por tareas surge en los 80 en el ámbito de la enseñanza de los idiomas, partiendo de la importancia del uso real de la lengua desde un enfoque práctico."},
+{src:"new",q:"Según Willis (1996), una tarea es:",opts:["Cualquier ejercicio gramatical para casa","Una actividad en clase donde el alumno usa la lengua meta con propósito comunicativo","Una actividad de evaluación sumativa"],ans:1,exp:"Willis (1996): 'Una tarea es una actividad que se realiza en clase en la que el alumno utiliza la lengua meta con un propósito comunicativo para conseguir un objetivo.'"},
+{src:"new",q:"Según Ellis (2003), una característica de las tareas ABT es que:",opts:["Se centran en la forma gramatical principalmente","Se centran en el significado: transmitir un mensaje más que en la forma","No requieren ningún tipo de input"],ans:1,exp:"Ellis (2003): las tareas ABT se centran en el significado, es decir, en transmitir un mensaje más que en la forma, y tienen un propósito comunicativo."},
+{src:"new",q:"En el ABT, la fase 'Task follow up' consiste en:",opts:["Presentar la tarea en un contexto real","Segmentar la tarea para cumplir objetivos a corto plazo","Analizar la tarea y su consecución tras realizarla"],ans:2,exp:"El Task follow up es la fase posterior a la tarea en la que el profesor y los alumnos analizan la tarea y su consecución, reflexionando sobre el proceso y los resultados."},
+{src:"new",q:"Una 'RT procedimental' en el ABT implica:",opts:["Mismo contenido, mismo procedimiento","Mismo contenido, diferente procedimiento","Diferente contenido, mismo procedimiento"],ans:2,exp:"La RT procedimental implica diferente contenido con el mismo procedimiento (≠ contenido, = procedimiento), a diferencia de la RT exacta o la RT de contenido."},
+{src:"new",q:"El ABP fue definido por Harwell (1997) como un modelo en el que:",opts:["Los alumnos memorizan contenidos sistemáticamente","Los estudiantes trabajan activamente, planean, implementan y evalúan procesos con aplicación en el mundo real","El docente es el protagonista del proceso"],ans:1,exp:"Harwell (1997): modelo educativo en el cual los estudiantes trabajan de manera activa, planean, implementan y evalúan procesos que tienen aplicación en el mundo real más allá del aula."},
+{src:"new",q:"Según Harmer y Stokes (2014), ¿cuál es la competencia más frecuentemente desarrollada en el ABP?",opts:["Destrezas de resolución de problemas","Conocimiento de la materia","Trabajo en equipo y colaboración"],ans:2,exp:"Según Harmer y Stokes (2014), el trabajo en equipo/colaboración aparece con frecuencia 21, siendo la competencia más frecuentemente citada en el ABP."},
+{src:"new",q:"La principal diferencia entre gamificación y ABJ es:",opts:["La gamificación usa juegos digitales y el ABJ usa juegos analógicos","En el ABJ se usan o crean juegos con fines educativos; la gamificación emplea elementos del juego en contextos no lúdicos","No existe diferencia real entre ambos"],ans:1,exp:"En el ABJ se usan o crean juegos con fines educativos, mientras que la gamificación emplea elementos del juego (puntos, insignias, tablas) en contextos que no son juegos."},
+{src:"new",q:"Las insignias en la gamificación son:",opts:["Tablas que clasifican a los jugadores","Representaciones visuales de logros que confirman méritos","Gráficos que evalúan el rendimiento a lo largo del tiempo"],ans:1,exp:"Las insignias son representaciones visuales de logros que confirman los méritos y representan el cumplimiento de niveles o metas, siendo uno de los elementos típicos de la gamificación."},
+{src:"new",q:"En el Aula Invertida, ¿qué ocurre en casa?",opts:["Los alumnos practican y ponen en común lo aprendido","Los alumnos trabajan y comprenden el material teórico","El profesor graba sus clases magistrales"],ans:1,exp:"En el Aula Invertida, el alumnado trabaja y entiende el material en casa, de manera que el tiempo de clase se dedica a poner en práctica y testar los conocimientos adquiridos."},
+{src:"new",q:"El Thinking Based Learning (TBL) se compone de:",opts:["Gamificación, ABP y ABT","Destrezas de pensamiento, hábitos de la mente y metacognición","Empatía, definición e ideación"],ans:1,exp:"El TBL considera que el pensamiento eficaz está formado por tres elementos: destrezas de pensamiento, hábitos de la mente y metacognición."},
+{src:"new",q:"El Aprendizaje Basado en Fenómenos fue introducido como modalidad de enseñanza en:",opts:["Finlandia","Suecia","Alemania"],ans:0,exp:"El Phenomenon-based learning es una modalidad de enseñanza introducida en Finlandia. No existen reglas estrictas y se busca promover la creatividad e imaginación de los estudiantes."},
+{src:"new",q:"En el Design Thinking, la fase de 'Idear' consiste en:",opts:["Transformar ideas en prototipos visuales","Producir el mayor número de ideas posible para seleccionar las más viables","Documentarse sobre los usuarios potenciales del producto"],ans:1,exp:"En la fase de Idear, el objetivo es producir tantas ideas como sea posible para posteriormente seleccionar las más factibles y viables, fomentando el pensamiento creativo y divergente."},
+{src:"new",q:"Según Howard y Major (2004), ¿cuál es la diferencia entre un material didáctico y un recurso de enseñanza?",opts:["No existe diferencia entre ambos","El material didáctico está diseñado para enseñar; el recurso no ha sido específicamente diseñado para ello","El recurso de enseñanza es siempre digital"],ans:1,exp:"El material didáctico está diseñado y producido para enseñar, mientras que un recurso de enseñanza es cualquier material que se puede utilizar para enseñar, pero no ha sido específicamente diseñado para ello."},
+{src:"new",q:"La música en el aula de LE baja el filtro afectivo. Esta idea proviene de la hipótesis de:",opts:["Robinson","Krashen","Gardner"],ans:1,exp:"La música puede ser un instrumento motivador porque baja el filtro afectivo, concepto proveniente de la hipótesis del filtro afectivo de Krashen."},
+{src:"new",q:"Según Simpson (2015), ¿qué se recomienda hacer ANTES de escuchar la canción?",opts:["Analizar el contenido gramatical","Activar el conocimiento previo","Hacer actividades de rellenar huecos"],ans:1,exp:"Siguiendo las sugerencias de Simpson (2015), antes de escuchar la canción se debe activar el conocimiento previo: preguntar si ya la habían escuchado, preguntas sobre el título, vocabulario clave."},
+{src:"new",q:"Widdowson es defensor del uso de la literatura en el aula de LE. Su argumento principal es:",opts:["La literatura es más fácil de entender que los textos adaptados","El descrédito de la literatura puede deberse a un énfasis excesivo en la lingüística","La literatura debe usarse solo con alumnos avanzados"],ans:1,exp:"Widdowson afirma que el descrédito de la literatura puede deberse a un énfasis excesivo en la lingüística en detrimento de la dimensión literaria."},
+{src:"new",q:"En los Reading Circles, ¿cuántas personas forman un grupo?",opts:["4 personas","6 personas","8 personas"],ans:1,exp:"Los alumnos se organizan en grupos de 6 y cada uno tiene un rol: el moderador, el que resume, el que conecta, el diccionario, el conocedor de episodios y el coleccionista de cultura."},
+{src:"new",q:"¿Por qué se recomiendan las series de televisión frente a las películas en el aula de LE?",opts:["Porque son más fáciles de encontrar en internet","Porque su duración menor permite un análisis más exhaustivo de aspectos gramaticales y léxicos","Porque no tienen subtítulos"],ans:1,exp:"Se recomiendan las series porque su duración es menor y dan cabida a un análisis más exhaustivo, permitiendo incidir en mayor profundidad en aspectos gramaticales, léxicos, del argumento, etc."},
+{src:"new",q:"En las técnicas dramáticas, el 'role-play' consiste en:",opts:["Representar ideas sin palabras mediante gestos y movimiento","Asignar al alumno un papel en un escenario imaginario para explorar situaciones sociales reales","Improvisar acciones espontáneas sin guion"],ans:1,exp:"El role-play es un método en el que el profesor asigna un papel al alumno en un escenario imaginario. Es un método para explorar problemas en situaciones sociales reales (Blatner, 2002)."},
+{src:"new",q:"La técnica dramática de 'simulación' se diferencia del role-play en que:",opts:["En la simulación los alumnos actúan tal y como lo harían ellos mismos, sin adoptar un personaje ajeno","En la simulación siempre se usa un guion preparado","La simulación solo puede realizarse con alumnos avanzados"],ans:0,exp:"En la simulación, el profesor presenta una situación imaginaria y les dice que actúen tal y como lo harían ellos mismos, a diferencia del role-play donde adoptan un papel asignado."},
+{src:"new",q:"El 'Process Drama' se diferencia de otras técnicas dramáticas en que:",opts:["Solo puede usarse con alumnos universitarios","El profesor también desempeña un papel e interactúa con los estudiantes en el escenario imaginario","Los alumnos trabajan de manera completamente autónoma"],ans:1,exp:"En el Process Drama, el profesor también desempeña un papel e interactúa con los estudiantes en un escenario imaginario, siendo más que un mero organizador."},
+{src:"new",q:"La teoría de las Inteligencias Múltiples fue formulada por:",opts:["Krashen","Gardner en 1983","Robinson en 2015"],ans:1,exp:"La teoría de las inteligencias múltiples fue formulada por Gardner en 1983. Define la inteligencia como 'la capacidad de resolver problemas o elaborar productos valiosos en una o más culturas'."},
+{src:"new",q:"La inteligencia corporal-kinestésica según Gardner consiste en:",opts:["La capacidad de formar e imaginar dibujos en 2D y 3D","La capacidad de usar el cuerpo para expresar ideas, aprender y resolver problemas","La facilidad en la composición e interpretación musical"],ans:1,exp:"La inteligencia corporal-kinestésica constituye la capacidad de usar el cuerpo (en total o en partes) para expresar ideas, aprender y resolver problemas."},
+{src:"new",q:"En la aplicación de las Inteligencias Múltiples, 'Expandir' significa:",opts:["Unir la inteligencia dominante del alumno a la forma de enseñar","Partir de la inteligencia dominante para desarrollar las demás inteligencias menos desarrolladas","Generar respeto hacia la singularidad de cada alumno"],ans:1,exp:"'Expandir' significa que partiendo de la inteligencia dominante del alumno, se trata de desarrollar las demás inteligencias menos desarrolladas, maximizando el desarrollo de todas."},
+{src:"new",q:"Siliberti (2011) distingue tres tipos de tareas comunicativas. ¿Cuáles son?",opts:["Posibilitadoras, comunicativas y didácticas","Unidireccionales, bidireccionales y de opinión","Receptivas, productivas e interactivas"],ans:1,exp:"Siliberti (2011) distingue tres tipos de tareas comunicativas: unidireccionales, bidireccionales y de opinión. Todas favorecen el aprendizaje a través del discurso colaborativo."},
+{src:"new",q:"¿Qué afirma Franziska Lys (1999) sobre la tecnología en la enseñanza?",opts:["La tecnología por sí sola garantiza el éxito en el aprendizaje","No es la tecnología lo que hace exitosa la enseñanza, sino el cuidado en su integración pedagógica","Los docentes deben dominar todos los dispositivos tecnológicos"],ans:1,exp:"Franziska Lys (1999): 'No es la tecnología lo que hace exitosa la enseñanza sino el cuidado y atención prestados a la integración pedagógica de estas nuevas tecnologías.'"},
+{src:"new",q:"André Gide ilustraba la actitud innovadora afirmando que:",opts:["La tecnología es la solución a todos los problemas educativos","El hombre no puede descubrir nuevos océanos sin el coraje de perder de vista la costa","La innovación consiste en hacer extraordinario lo cotidiano"],ans:1,exp:"André Gide recordaba que el hombre no puede descubrir nuevos océanos sin el coraje de perder de vista la costa, ilustrando la necesidad de asumir riesgos para innovar."},
+{src:"new",q:"¿Qué herramienta educativa permite a los alumnos hablar durante un minuto sobre un tema que aparece en pantalla?",opts:["StoryWeaver","LyricsTraining","Talk for a Minute"],ans:2,exp:"Talk for a Minute es un recurso para practicar la expresión oral en inglés en el que el alumno debe hablar durante un minuto sobre el tema que le aparece en pantalla."},
+];
+
+// ══════════════════════════════════════════════════════
+// BANK B — INICIACIÓN A LA INVESTIGACIÓN (70)
+// ══════════════════════════════════════════════════════
+const INVES = [
+// ── AUTOEVALUACIÓN (20) ──
+{src:"auto",q:"En un trabajo de investigación, la muestra seleccionada para el estudio se describe en…",opts:["Introducción","Metodología","Marco Teórico"],ans:1,exp:"La sección de metodología describe con detalle la muestra (participantes), el diseño, los instrumentos y el procedimiento del estudio."},
+{src:"auto",q:"Un investigador plantea: 'La administración de 3 litros de agua acompañada de un tirón de orejas hará que los alumnos comprendan el presente simple antes que si no se aplica dicho tratamiento'. Esta afirmación es un ejemplo de…",opts:["Objetivo","Hipótesis alternativa","Hipótesis nula"],ans:1,exp:"Es una hipótesis alternativa porque afirma una relación entre variables (tratamiento → mejora). La hipótesis nula negaría el efecto; un objetivo se formularía con un verbo de acción."},
+{src:"auto",q:"¿Cuál de las secuencias de planificación de una investigación es la más apropiada?",opts:["Revisión bibliográfica → definición de objetivos → diseño de la investigación","Revisión bibliográfica → diseño de la investigación → definición de objetivos","Idea → diseño de la investigación → revisión bibliográfica"],ans:0,exp:"Primero se revisa la literatura, luego se concretan los objetivos, preguntas e hipótesis, y solo después se diseña la investigación."},
+{src:"auto",q:"A la hora de escribir mi TFM, si cojo una idea de un artículo de Mark Anthony de 2015 pero la escribo con mis palabras…",opts:["Tengo que citarla así: idea idea idea (Anthony, 2015).","No tengo que citarla, puesto que la estoy poniendo con mis palabras.","Tengo que citarla así: idea idea idea (Anthony, M., 2015)."],ans:0,exp:"Aunque se parafrasee, siempre hay que citar la fuente. En APA la cita en texto incluye solo apellido y año, sin inicial del nombre."},
+{src:"auto",q:"¿Cuál de las siguientes afirmaciones NO es cierta?",opts:["La hipótesis alternativa afirma una relación entre las variables objeto de estudio.","A la hora de diseñar una hipótesis, ésta debe ser siempre observable y medible.","La hipótesis nula confirma la relación entre las variables objeto de estudio."],ans:2,exp:"Falsa: la hipótesis nula niega o refuta la relación entre variables. Es la hipótesis alternativa la que afirma dicha relación."},
+{src:"auto",q:"Un investigador selecciona alumnos que deben ser españoles, haber comenzado inglés en Primaria y no haber residido en un país de habla inglesa más de una semana. Estas variables son…",opts:["Variables de proceso","Variables de presagio","Variables de contexto"],ans:1,exp:"Las variables de presagio se refieren a las características individuales del alumnado y del profesorado: edad de inicio en la L2, estancia en países extranjeros, lengua materna, actitudes, etc."},
+{src:"auto",q:"Selecciona la respuesta correcta sobre la investigación cuantitativa:",opts:["Proporciona datos numéricos que siempre nos dan una explicación completa del problema investigado.","Se basa en datos numéricos que son producto de la interpretación subjetiva del investigador.","Proporciona datos que pueden no ser del todo fiables debido a la falta de validez situacional del experimento."],ans:2,exp:"La investigación cuantitativa se asemeja a una investigación de laboratorio, lo que reduce su validez ecológica. Los datos numéricos no siempre dan una explicación completa."},
+{src:"auto",q:"Un profesor quiere estudiar si sus alumnos mejoran el registro informal escrito en L2 mediante el uso de un blog semanal. Este planteamiento…",opts:["Es un ejemplo de investigación cuantitativa.","Es un ejemplo de investigación-acción.","No es un ejemplo de investigación-acción porque no sabemos qué herramienta utilizará."],ans:1,exp:"El profesor detecta una situación en su aula, diseña un plan (el blog), lo implementa y comprueba si mejora la realidad educativa. El profesor actúa como profesor-investigador reflexivo."},
+{src:"auto",q:"Las estrategias implementadas en el aula y la atención dedicada a determinadas destrezas lingüísticas son variables…",opts:["De aprendizaje","De producto","De proceso"],ans:2,exp:"Las variables de proceso son relativas a los procesos didácticos llevados a cabo en clase y a los procesos de aprendizaje del alumnado."},
+{src:"auto",q:"La investigación-acción pretende…",opts:["Fomentar la enseñanza cooperativa.","Mejorar la efectividad de la enseñanza a nivel de aula.","Mejorar la práctica educativa y generalizar las conclusiones fuera del contexto del aula."],ans:1,exp:"La finalidad última es mejorar la práctica educativa dentro de un contexto concreto. Una de sus limitaciones es precisamente la falta de validez externa: no se pueden generalizar sus conclusiones."},
+{src:"auto",q:"Un investigador parte de un guion preestablecido que sigue estrictamente con cinco profesores. Este tipo de entrevista…",opts:["No es adecuada y no permite centrarse en el significado profundo del fenómeno.","No es realmente una entrevista, sino un cuestionario de respuestas abiertas.","Es estructurada y permite al investigador comparar las respuestas de los cinco profesores."],ans:2,exp:"La entrevista estructurada sigue un guion fijo con todos los participantes, lo que facilita la comparación de respuestas entre entrevistados."},
+{src:"auto",q:"La pregunta '¿has estado alguna vez en algún país de habla inglesa?', en un estudio sobre exposición al inglés fuera del aula, es una pregunta…",opts:["De cierre","Introductoria","De contenido"],ans:2,exp:"Es de contenido porque se centra directamente en el tema de investigación (experiencias y comportamientos del entrevistado). Las introductorias relajan al entrevistado; las de cierre recogen información adicional."},
+{src:"auto",q:"La entrevista retrospectiva…",opts:["Es útil para indagar en los procesos mentales de un sujeto mientras realiza una actividad.","Contempla que el sujeto proporcione información sin seguir un guion preestablecido.","Puede no ser válida si transcurre demasiado tiempo entre la tarea y la entrevista."],ans:2,exp:"La validez de la entrevista retrospectiva depende del intervalo de tiempo entre la tarea y la retrospección. La primera opción describe el think-aloud protocol, que se realiza durante la tarea."},
+{src:"auto",q:"Un investigador contrasta la opinión de expertos de varias universidades y comunidades autónomas sobre incrementar una hora de LE en Murcia. ¿Qué técnica se identifica?",opts:["El análisis Delphi.","La entrevista prospectiva.","La técnica de grupos focales."],ans:0,exp:"Reúne todos sus rasgos: expertos dispersos geográficamente, tema prospectivo sobre una decisión educativa futura, y finalidad de alcanzar consenso. Los grupos focales requieren interacción presencial."},
+{src:"auto",q:"Uno de los inconvenientes del análisis Delphi es…",opts:["Que los participantes pueden modificar sus opiniones.","El anonimato de los participantes.","El proceso de selección de especialistas."],ans:2,exp:"Seleccionar a los expertos adecuados puede ser un reto. El anonimato y la posibilidad de modificar opiniones son ventajas del método Delphi, no inconvenientes."},
+{src:"auto",q:"Un cuestionario pide expresar el grado de satisfacción con ítems: 'nada satisfecho, poco satisfecho, satisfecho, muy satisfecho'. Esto es un ejemplo de investigación…",opts:["Mixta","Cualitativa","Cuantitativa"],ans:2,exp:"Es una escala tipo Likert, instrumento cuantitativo por excelencia. Las opciones se traducen en valores numéricos que permiten el análisis estadístico."},
+{src:"auto",q:"Un artículo científico no describe el procedimiento empleado con suficiente detalle. Puede suponer una falta de…",opts:["Validez","Generabilidad","Fiabilidad"],ans:2,exp:"La fiabilidad exige que el estudio sea replicable. Sin una descripción detallada del procedimiento, otros investigadores no podrán reproducirlo para confirmar sus resultados."},
+{src:"auto",q:"Cuando un investigador selecciona sujetos que deben cumplir una serie de requisitos concretos, hablamos de una muestra…",opts:["No probabilística","Probabilística","Estadística"],ans:0,exp:"La muestra no probabilística (o intencionada) implica selección deliberada de participantes que cumplen requisitos concretos. La probabilística es aleatoria."},
+{src:"auto",q:"Los alumnos mejoran 80 puntos (de 10 a 90 sobre 100) tras una intervención. El investigador no ha realizado ningún test estadístico. El investigador…",opts:["Aunque a simple vista parezca una mejora significativa, no puede afirmar que lo sea sin los test estadísticos pertinentes.","Puede concluir que su herramienta funciona, puesto que la mejora es claramente sustancial.","Para poder afirmar que el tratamiento surte efecto, debería tener una muestra mayor."],ans:0,exp:"Las pruebas estadísticas son imprescindibles para determinar si la mejora es estadísticamente significativa. Sin grupo control no se puede descartar que la mejora se deba a factores externos."},
+{src:"auto",q:"Después de un estudio sobre apps de vocabulario, el investigador pregunta a los alumnos el número de horas que han estado expuestos a la aplicación. Esto es un ejemplo de pregunta…",opts:["Comportamental","Factual","Actitudinal"],ans:0,exp:"Las preguntas comportamentales recogen información sobre acciones, hábitos o comportamientos del informante. Las factuales se refieren a datos sociodemográficos; las actitudinales, a opiniones y creencias."},
+// ── APUNTES (50) ──
+{src:"new",q:"¿Cuántas fases comprende el proceso de investigación según los apuntes?",opts:["Cinco fases","Ocho fases","Diez fases"],ans:1,exp:"El proceso de investigación comprende ocho fases sucesivas e interrelacionadas: desde la generación de la idea inicial hasta la difusión pública de los resultados."},
+{src:"new",q:"¿Cuál es la finalidad de la búsqueda y revisión bibliográfica en el proceso de investigación?",opts:["Redactar directamente el artículo sin más preparación","Documentarse sobre el tema, detectar lagunas y observar métodos previos","Diseñar los instrumentos de recogida de datos"],ans:1,exp:"La revisión bibliográfica garantiza que el tema sea relevante, no haya sido investigado en profundidad previamente, y permite observar métodos e instrumentos previos y detectar posibles lagunas."},
+{src:"new",q:"¿En qué sección de un artículo se conectan los datos obtenidos con teorías del marco teórico?",opts:["Resultados","Conclusiones","Discusión"],ans:2,exp:"Es en la sección de Discusión donde el investigador conecta los datos obtenidos con teorías que previamente ha analizado en el marco teórico, así como con resultados de otros investigadores."},
+{src:"new",q:"¿Qué diferencia hay entre la lista de referencias bibliográficas y la bibliografía?",opts:["Son exactamente lo mismo","La lista de referencias incluye solo los trabajos citados; la bibliografía incluye todos los documentos consultados","La bibliografía solo incluye los trabajos citados"],ans:1,exp:"En la lista de referencias solo se incluyen los trabajos citados en el artículo. La bibliografía contiene todos los documentos consultados, independientemente de si son citados o no. En los TFM solo se incluye la lista de referencias."},
+{src:"new",q:"¿Cuál es el formato de referencias más común en el ámbito de enseñanza de lenguas?",opts:["MLA","Chicago","APA"],ans:2,exp:"El formato de referencias más común en el ámbito de enseñanza de lenguas es el formato APA (American Psychological Association)."},
+{src:"new",q:"¿Qué tipo de investigación elabora modelos teóricos abstractos que expliquen los procesos de enseñanza-aprendizaje?",opts:["Investigación práctica","Investigación aplicada","Investigación básica o teórica"],ans:2,exp:"La investigación básica o teórica elabora modelos teóricos abstractos que expliquen los procesos de enseñanza-aprendizaje. Ejemplo: la Hipótesis del Input de Krashen."},
+{src:"new",q:"La investigación práctica se propone principalmente:",opts:["Elaborar modelos teóricos abstractos","Probar empíricamente modelos teóricos en grupos concretos","Explicar lo que realmente ocurre en clase o mejorar una situación concreta del aula"],ans:2,exp:"La investigación práctica aúna los beneficios de la básica y la aplicada y los explota en situaciones concretas del aula, proponiéndose explicar lo que ocurre en clase o mejorar un problema."},
+{src:"new",q:"¿Qué tipo de variable sería el 'contexto social y familiar' de un alumno?",opts:["Variable de presagio","Variable de proceso","Variable de contexto"],ans:2,exp:"Las variables de contexto son las relativas a profesores y alumnos: clase social, ambiente familiar, contexto escolar, contexto de aula."},
+{src:"new",q:"Las variables de producto se relacionan con:",opts:["Las características individuales del alumnado","Las estrategias didácticas empleadas en clase","Los resultados obtenidos del aprendizaje"],ans:2,exp:"Las variables de producto son las relacionadas con los resultados obtenidos: principios, conceptos, gramática, procedimientos, destrezas (listening, speaking, reading, writing) y actitudes y valores."},
+{src:"new",q:"En un diseño experimental, ¿qué es la variable independiente?",opts:["El efecto del tratamiento sobre el objeto de estudio","La variable que el investigador manipula para estudiar sus efectos","Las variables ajenas al experimento que pueden influir en los resultados"],ans:1,exp:"Las variables independientes son las que el investigador manipula para estudiar sus efectos y que supuestamente van a provocar un determinado cambio o mejora (ej. la instrucción a través de imágenes)."},
+{src:"new",q:"¿Qué son las variables extrañas en un experimento?",opts:["Las variables que el investigador manipula deliberadamente","Las variables dependientes que miden el efecto del tratamiento","Variables ajenas al experimento que pueden influir en la fiabilidad de los resultados y que no podemos controlar"],ans:2,exp:"Las variables extrañas son aquellas ajenas al experimento que pueden influir en la fiabilidad de los resultados y que no podemos controlar (ej. motivación del estudiante, exposición al inglés fuera del aula)."},
+{src:"new",q:"¿Cuál es la principal característica de la investigación cualitativa?",opts:["Analiza datos numéricos mediante técnicas estadísticas","Tiene naturaleza interpretativa; los datos suelen ser producto de la interpretación subjetiva del investigador","Se basa en muestras muy grandes y representativas"],ans:1,exp:"Una característica fundamental de la investigación cualitativa es su naturaleza interpretativa, ya que los datos suelen ser producto de la interpretación subjetiva del investigador (Dörnyei, 2007)."},
+{src:"new",q:"Una limitación de la investigación cualitativa es:",opts:["Que no puede estudiarse con entrevistas","Que el tamaño reducido de la muestra impide generalizar los datos a una población más grande","Que siempre requiere estadística avanzada"],ans:1,exp:"Limitaciones de la investigación cualitativa: la interpretación tiende a ser subjetiva, el tamaño reducido de la muestra imposibilita generalizar los datos, y resulta muy laboriosa."},
+{src:"new",q:"¿Qué diferencia a la investigación-acción de una mera propuesta de innovación docente?",opts:["La investigación-acción solo la realizan investigadores externos al aula","La investigación-acción incluye una recogida de datos empírica que permite comprobar la efectividad de la propuesta","La investigación-acción no necesita recoger datos"],ans:1,exp:"A diferencia de una propuesta de innovación docente (que diseña actividades hipotéticas), la investigación-acción incluye una recogida de datos empírica que permite al investigador comprobar la efectividad de su propuesta."},
+{src:"new",q:"¿Cuáles son las etapas de la investigación-acción según los apuntes?",opts:["Planificar, actuar, observar y reflexionar","Observación y detección, elaboración de un plan, actuación, observación de resultados y reflexión","Idea, revisión bibliográfica, diseño, recogida de datos y conclusiones"],ans:1,exp:"Las etapas de la investigación-acción son: A) Observación y detección, B) Elaboración de un plan de acción, C) Actuación, D) Observación de los resultados, E) Reflexión."},
+{src:"new",q:"El estudio de caso se define por:",opts:["El método cuantitativo que utiliza","Limitar el estudio a un caso aislado, normalmente durante un periodo de tiempo considerable","Ser siempre cualitativo y nunca cuantitativo"],ans:1,exp:"El estudio de caso se limita a estudiar un caso aislado. Los investigadores suelen pasar un periodo de tiempo considerable examinando el caso (carácter longitudinal). Puede ser cuantitativo, cualitativo o mixto."},
+{src:"new",q:"La investigación mixta o enfoque ecléctico:",opts:["Solo combina dos técnicas cuantitativas diferentes","Combina métodos cualitativos y cuantitativos en un mismo estudio para suplir carencias de cada enfoque","Es sinónimo de investigación-acción"],ans:1,exp:"La metodología mixta o enfoque ecléctico combina métodos cualitativos y cuantitativos en un mismo estudio, integrando la objetividad del cuantitativo con la subjetividad del cualitativo."},
+{src:"new",q:"La entrevista semi-estructurada se diferencia de la estructurada en que:",opts:["No parte de ningún guion previo","El entrevistador tiene libertad para introducir nuevas preguntas según las respuestas del entrevistado","El entrevistado dirige completamente la entrevista"],ans:1,exp:"La entrevista semi-estructurada parte de un guion pero el entrevistador tiene libertad para introducir nuevas preguntas para concretar conceptos o recopilar información más detallada."},
+{src:"new",q:"¿Cuándo resulta especialmente apropiada la entrevista no estructurada?",opts:["Cuando se necesita comparar respuestas entre participantes","Cuando el estudio pretende centrarse en el significado profundo de un fenómeno concreto","Cuando los participantes tienen bajo nivel de alfabetización"],ans:1,exp:"La entrevista no estructurada resulta apropiada cuando un estudio pretende centrarse en el significado profundo de un fenómeno concreto. Favorece un ambiente distendido y el entrevistado puede dirigir la entrevista."},
+{src:"new",q:"¿Qué son las preguntas introductorias en una entrevista?",opts:["Las que se realizan al finalizar la entrevista para obtener información adicional","Las que marcan la atmósfera de la entrevista y ayudan al entrevistado a relajarse","Las que profundizan en el tema principal de investigación"],ans:1,exp:"Las preguntas introductorias marcan la atmósfera de la entrevista. Ayudan al entrevistado a relajarse y favorecen una entrevista más fiable (ej. preguntas sobre el trabajo, residencia, familia)."},
+{src:"new",q:"La observación como técnica de investigación proporciona información:",opts:["Indirecta, basada en la experiencia de los participantes","Directa del objeto de estudio","Solo subjetiva e interpretativa"],ans:1,exp:"La observación ofrece información directa del objeto de estudio. Por el contrario, herramientas como la entrevista o el cuestionario proporcionan información indirecta, basada en la propia experiencia de los participantes."},
+{src:"new",q:"La observación estructurada se diferencia de la libre en que:",opts:["Solo la puede realizar un observador externo","Tiene un objetivo claro y categorías delimitadas de antemano","El investigador decide la relevancia de lo observado tras la observación"],ans:1,exp:"La observación estructurada tiene un objetivo claro y categorías delimitadas (ej. plantilla COLT de Spada y Fröhlich, 1995). La libre no tiene ítems delimitados y el investigador decide la relevancia a posteriori."},
+{src:"new",q:"¿Qué es la plantilla COLT?",opts:["Un cuestionario de evaluación del alumnado","Un instrumento de observación estructurada para el análisis de la enseñanza de idiomas (Spada y Fröhlich, 1995)","Un modelo de entrevista retrospectiva"],ans:1,exp:"La plantilla COLT (Communicative Orientation of Language Teaching) de Spada y Fröhlich (1995) es un ejemplo de observación estructurada con un objetivo claro y categorías delimitadas."},
+{src:"new",q:"La introspección como técnica de investigación consiste en:",opts:["Obtener información de los sujetos una vez que han finalizado una tarea","Fomentar la verbalización de experiencias o estados internos mientras realizan una determinada tarea","Observar externamente el comportamiento de los participantes en el aula"],ans:1,exp:"La introspección pretende obtener información sobre procesos no observables (pensamientos, sentimientos) fomentando la verbalización por parte de los informantes mientras realizan una tarea."},
+{src:"new",q:"Los Think-aloud protocols consisten en:",opts:["Que el sujeto verbalice sus pensamientos mientras desarrolla una tarea determinada","Que el sujeto responda preguntas después de haber completado la tarea","Que el investigador observe y anote el comportamiento del sujeto sin interacción"],ans:0,exp:"En los Think-aloud protocols, el sujeto verbaliza sus pensamientos a la vez que desarrolla una tarea, permitiendo al investigador obtener información sobre los procesos mentales de los informantes."},
+{src:"new",q:"Una limitación importante de las técnicas de introspección y retrospección es:",opts:["Que solo funcionan con alumnos avanzados","Que solo permiten analizar los procesos mentales de los que los sujetos son conscientes","Que requieren siempre un laboratorio especializado"],ans:1,exp:"La principal limitación de estas técnicas es que solo permiten analizar los procesos mentales de los que los sujetos son conscientes. Además, los datos obtenidos son con frecuencia imprecisos y poco consistentes."},
+{src:"new",q:"¿Cuántas personas suelen componer un grupo en la técnica de grupos focales?",opts:["Entre 2 y 5 personas","Entre 6 y 12 personas","Entre 15 y 20 personas"],ans:1,exp:"La técnica de grupos focales consiste en una entrevista en formato de grupo en la que el entrevistador graba las interacciones de un pequeño grupo, habitualmente entre 6 y 12 personas."},
+{src:"new",q:"En la técnica de grupos focales, ¿cómo deben ser los grupos en cuanto a composición?",opts:["Heterogéneos internamente y homogéneos entre sí","Homogéneos internamente (intra-grupal) y heterogéneos en el conjunto total (inter-grupal)","Completamente aleatorios en su composición"],ans:1,exp:"Dörnyei (2007): se recomienda que los grupos sean homogéneos en su composición interna (intra-grupal), pero heterogéneos en la totalidad del conjunto de grupos (inter-grupal)."},
+{src:"new",q:"Una ventaja del análisis Delphi es:",opts:["Que todos los expertos se reúnen presencialmente para debatir","El anonimato de los participantes y la posibilidad de modificar sus opiniones tras conocer las de los demás","Que requiere una única ronda de preguntas"],ans:1,exp:"El análisis Delphi permite el anonimato de los expertos y las varias rondas de preguntas permiten a los participantes modificar su opinión debido a posibles nuevos puntos de vista."},
+{src:"new",q:"¿Cuál es la principal ventaja del cuestionario frente a otros instrumentos de investigación?",opts:["Permite profundizar mucho en las respuestas de los participantes","Permite obtener gran cantidad de datos de muchas personas en poco tiempo y con menor inversión económica","Garantiza siempre la honestidad de los encuestados"],ans:1,exp:"El cuestionario presenta tres grandes ventajas (Dörnyei, 2003): tiempo (recabar información de muchas personas a la vez), esfuerzo y dinero (menor inversión que otros instrumentos como laboratorios)."},
+{src:"new",q:"Una limitación del cuestionario es:",opts:["Que solo se puede administrar en formato digital","La imposibilidad de corregir errores de interpretación durante su cumplimentación","Que requiere la presencia física del investigador"],ans:1,exp:"En un cuestionario el investigador no puede darse cuenta de que el informante no responde a lo que él necesita, a diferencia de la entrevista donde sí puede percatarse de posibles malinterpretaciones."},
+{src:"new",q:"Según Dörnyei (2003), los datos factuales en un cuestionario se refieren a:",opts:["Las actitudes, opiniones y creencias de los encuestados","Las características sociodemográficas de los informantes (edad, sexo, profesión, etc.)","Las acciones, el estilo de vida o los hábitos del informante"],ans:1,exp:"Los datos factuales se refieren a las características sociodemográficas de los informantes (edad, sexo, profesión, nivel educacional, estado civil). En enseñanza de idiomas también incluyen los antecedentes lingüísticos."},
+{src:"new",q:"Las preguntas actitudinales en un cuestionario recogen:",opts:["Información sociodemográfica del encuestado","Acciones y hábitos del informante","Actitudes, opiniones, creencias, intereses y valores de los encuestados"],ans:2,exp:"Las preguntas actitudinales se refieren a las actitudes, opiniones, creencias, intereses y valores de los encuestados. Son los datos más subjetivos que proporciona el cuestionario."},
+{src:"new",q:"¿Qué mide el pre-test en un diseño pre-test/post-test?",opts:["El nivel de los participantes después de la intervención","El nivel de los participantes antes de la intervención","La diferencia entre el grupo experimental y el control"],ans:1,exp:"El pre-test examina a los alumnos antes de empezar la instrucción (el tratamiento), mientras que el post-test mide el rendimiento después de la intervención para comprobar posibles mejoras."},
+{src:"new",q:"¿Por qué es imprescindible incluir un grupo control en un diseño pre-test/post-test?",opts:["Para duplicar el tamaño de la muestra","Para asegurarse de que la mejora se debe a la intervención y no a otros factores externos","Para reducir el tiempo de análisis estadístico"],ans:1,exp:"El grupo control garantiza que la mejora del pre-test al post-test es fruto de nuestra intervención y no de la casualidad, exposición al idioma fuera del aula u otros factores externos."},
+{src:"new",q:"En el diseño pre-test/post-test, ¿qué se favorece en detrimento de la validez situacional?",opts:["La generalibilidad","La fiabilidad de los resultados","La subjetividad del investigador"],ans:1,exp:"En el diseño pre-test/post-test se favorece la fiabilidad de los resultados obtenidos en detrimento de la validez situacional, ya que se crean condiciones artificiales o 'de laboratorio'."},
+{src:"new",q:"¿Qué requiere un estudio cuantitativo de calidad según Field & Hole (2003)?",opts:["Solo validez y fiabilidad","Validez, fiabilidad y generabilidad","Objetividad, subjetividad y triangulación"],ans:1,exp:"Field & Hole (2003) establecen tres requisitos para un estudio cuantitativo de calidad: validez (que mida lo que pretende medir), fiabilidad (replicable) y generabilidad (muestra representativa)."},
+{src:"new",q:"¿Qué es la 'generabilidad' en la investigación cuantitativa?",opts:["La capacidad del estudio para generar hipótesis nuevas","Que la muestra sea suficientemente representativa para aplicar los resultados a otro estudio similar con participantes diferentes","La posibilidad de adaptar los instrumentos a diferentes contextos"],ans:1,exp:"La generabilidad implica que la muestra sea lo suficientemente representativa como para poder afirmar que los resultados obtenidos son aplicables a otro estudio similar con participantes diferentes."},
+{src:"new",q:"¿Qué tipo de muestra se utiliza normalmente en los estudios de enseñanza-aprendizaje de lenguas extranjeras?",opts:["Muestra probabilística o aleatoria","Muestra estadística","Muestra no probabilística o intencionada"],ans:2,exp:"La muestra no probabilística (o intencionada) es la que normalmente se utiliza en los estudios de enseñanza-aprendizaje de lenguas extranjeras, ya que el investigador selecciona una muestra adecuada a sus objetivos."},
+{src:"new",q:"¿Qué sección de un trabajo de investigación debe reconocer las limitaciones del estudio y proponer futuras líneas?",opts:["La introducción","La metodología","Las conclusiones"],ans:2,exp:"Las conclusiones recogen y resumen las contribuciones más significativas del estudio. Es esencial reconocer las posibles deficiencias del estudio (limitaciones) y proponer futuras líneas de investigación."},
+{src:"new",q:"¿Qué diferencia hay entre objetivo e hipótesis en una investigación?",opts:["Son exactamente lo mismo, solo cambia la formulación","El objetivo expresa el propósito con un verbo de acción; la hipótesis es una explicación tentativa del fenómeno investigado","La hipótesis siempre es más general que el objetivo"],ans:1,exp:"El objetivo expresa el propósito del estudio usando verbos de acción (examinar, comprobar, medir). La hipótesis es una explicación tentativa del fenómeno investigado que será corroborada o refutada."},
+{src:"new",q:"Para que una hipótesis sea válida según Hernández Sampieri et al. (2003), debe:",opts:["Ser siempre afirmativa y nunca nula","Ser simple, precisa, observable, medible y estar relacionada con técnicas disponibles para probarla","Estar formulada en forma de pregunta"],ans:1,exp:"Hernández Sampieri et al. (2003): las hipótesis deben ser simples, precisas, concretas, la relación entre variables debe ser clara y verosímil, deben ser observables y medibles, y relacionadas con técnicas disponibles."},
+{src:"new",q:"La sección de Resultados de un artículo científico:",opts:["Conecta los datos con teorías previas del marco teórico","Presenta los datos obtenidos sin emitir juicios de valor ni conectarlos con estudios previos","Resume las contribuciones más significativas del estudio"],ans:1,exp:"En la sección de Resultados, el investigador se limita a presentar lo que ha obtenido, sin emitir juicios de valor ni conectar los datos con estudios previos o teorías. Eso lo hace la Discusión."},
+{src:"new",q:"Una investigación que combina un cuestionario cuantitativo con entrevistas cualitativas es un ejemplo de:",opts:["Investigación-acción","Investigación mixta o enfoque ecléctico","Estudio de caso"],ans:1,exp:"La investigación mixta o enfoque ecléctico combina métodos cualitativos y cuantitativos en un mismo estudio, permitiendo suplir las carencias de métodos exclusivamente cualitativos o cuantitativos."},
+{src:"new",q:"¿Qué rasgos caracterizan la metodología docente del profesor-investigador reflexivo?",opts:["Fomenta la evaluación memorística y el trabajo individual","Fomenta un aprendizaje reflexivo y crítico y da importancia a la enseñanza cooperativa","Se centra exclusivamente en la transmisión de contenidos"],ans:1,exp:"El profesor-investigador reflexivo fomenta un aprendizaje reflexivo y crítico, promueve la diversidad de puntos de vista y da importancia a la enseñanza cooperativa."},
+{src:"new",q:"En la investigación-acción, la etapa de 'Observación y detección' consiste en:",opts:["Implementar el plan de acción previamente elaborado","Analizar la información recabada tras la actuación","Analizar la realidad del aula, detectar posibles problemas y plantearse una mejora"],ans:2,exp:"En la etapa de Observación y detección, el profesor analiza la realidad del aula, detecta posibles problemas y se plantea una mejora antes de elaborar un plan de acción."},
+{src:"new",q:"Una falta de validez externa es una limitación de:",opts:["La investigación cuantitativa experimental","La investigación-acción","El análisis Delphi"],ans:1,exp:"La investigación-acción presenta falta de validez externa: se centra en un ámbito muy concreto y no es posible extrapolar las conclusiones fuera de ese contexto."},
+{src:"new",q:"¿Por qué la investigación cuantitativa se asemeja a una investigación 'de laboratorio'?",opts:["Porque siempre se realiza en espacios físicos cerrados","Porque el investigador controla y manipula variables, reduciendo su validez ecológica o situacional","Porque utiliza exclusivamente microscopios y aparatos de medición"],ans:1,exp:"La investigación cuantitativa se asemeja a un laboratorio porque el investigador controla variables. Por ello, la validez ecológica o situacional del experimento se ve mermada."},
+{src:"new",q:"Una característica del estudio de caso es su carácter:",opts:["Transversal: se mide en un único momento temporal","Longitudinal: el investigador pasa un periodo de tiempo considerable examinando el caso","Exclusivamente cuantitativo"],ans:1,exp:"Normalmente los investigadores suelen pasar un periodo de tiempo considerable examinando el caso en cuestión (carácter longitudinal), y requieren descripciones muy detalladas del caso y su contexto."},
+{src:"new",q:"¿Qué técnica analiza la viabilidad de decisiones educativas futuras consultando a expertos dispersos geográficamente?",opts:["Grupos focales","Entrevista retrospectiva","Análisis Delphi"],ans:2,exp:"El análisis Delphi es una técnica prospectiva utilizada para estudiar el posible desarrollo de futuros acontecimientos que afectan a una decisión en el terreno educativo, consultando a expertos dispersos geográficamente."},
+{src:"new",q:"¿Qué mide principalmente la variable dependiente en la investigación en el aula?",opts:["La motivación del investigador","El rendimiento académico del alumnado (efecto del tratamiento)","Las características sociodemográficas de la muestra"],ans:1,exp:"En la investigación en el aula, la variable dependiente por excelencia suele ser el rendimiento académico: el efecto de la variable independiente (el tratamiento) sobre el objeto de estudio."},
+{src:"new",q:"¿Qué diferencia existe entre la introducción y el marco teórico de un artículo?",opts:["Son exactamente la misma sección con nombres distintos","La introducción presenta el problema y su relevancia; el marco teórico examina en profundidad los antecedentes y la fundamentación teórica","El marco teórico solo aparece en los TFM, no en artículos científicos"],ans:1,exp:"La introducción atrae la atención del lector y plantea el problema. El marco teórico contextualiza el trabajo, examinando los antecedentes, la fundamentación teórica y los resultados de estudios relacionados."},
+];
+
+// ══════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════
+let subj = 'innov';  // 'innov' | 'inves'
+let mode = 'all';    // 'all' | 'auto' | 'new'
+let pool = [];
+let order = [];
+let current = 0, ok = 0, err = 0, answered = false;
+let userAnswers = [];
+let failedPool = [];
+
+function getBank(){ return subj==='innov' ? INNOV : INVES; }
+function getColor(){ return subj==='innov' ? 's1' : 's2'; }
+
+function selectSubj(s, el){
+  subj = s;
+  document.querySelectorAll('.stab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  const c = getColor();
+  // update mode buttons color
+  document.querySelectorAll('.mbtn').forEach(b=>{
+    b.className = b.className.replace(/\bs[12]\b/g,'').trim() + ' ' + c;
+  });
+  document.querySelector('.start-btn').className = 'start-btn ' + c;
+  // reset mode selection
+  selectMode('all', document.querySelector('[data-mode="all"]'));
+}
+
+function selectMode(m, el){
+  mode = m;
+  const c = getColor();
+  document.querySelectorAll('.mbtn').forEach(b=>{
+    b.classList.remove('active');
+    b.className = b.className.replace(/\bs[12]\b/g,'').trim() + ' ' + c;
+  });
+  el.classList.add('active');
+}
+
+function buildPool(){
+  const bank = getBank();
+  if(mode==='all') return bank.map((_,i)=>i);
+  if(mode==='auto') return bank.map((_,i)=>i).filter(i=>bank[i].src==='auto');
+  return bank.map((_,i)=>i).filter(i=>bank[i].src==='new');
+}
+
+function shuffle(arr){ const a=[...arr]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+
+function startQuiz(){
+  pool = buildPool();
+  order = shuffle([...pool]);
+  current = 0; ok = 0; err = 0; answered = false;
+  userAnswers = []; failedPool = [];
+  applyTheme();
+  showScreen('quiz');
+  loadQ();
+}
+
+function retryFailed(){
+  order = shuffle([...failedPool]);
+  current = 0; ok = 0; err = 0; answered = false;
+  userAnswers = []; failedPool = [];
+  showScreen('quiz');
+  loadQ();
+}
+
+function restartSame(){
+  order = shuffle([...pool]);
+  current = 0; ok = 0; err = 0; answered = false;
+  userAnswers = []; failedPool = [];
+  showScreen('quiz');
+  loadQ();
+}
+
+function goHome(){ applyTheme(); showScreen('home'); }
+
+function applyTheme(){
+  const c = getColor();
+  const fill = document.getElementById('prog-fill');
+  fill.className = 'prog-fill ' + c;
+  document.getElementById('prog-row').className = 'prog-row ' + c;
+  document.getElementById('btn-next').className = 'btn-next ' + c;
+  document.getElementById('rbtn-restart').className = 'rbtn restart ' + c;
+  const tag = document.getElementById('app-tag') || document.querySelector('.app-tag.both');
+  // header update
+  const h1 = document.querySelector('h1');
+  const sub = document.querySelector('.app-sub');
+  if(subj==='innov'){
+    document.querySelector('.app-tag').className='app-tag t1';
+    document.querySelector('.app-tag').textContent='UCAM · MFP · INGLÉS';
+    h1.innerHTML='<span class="h1-grad1">Innovación en la Enseñanza de Idiomas</span>';
+    sub.textContent='70 preguntas · Temas 1–4';
+  } else {
+    document.querySelector('.app-tag').className='app-tag t2';
+    document.querySelector('.app-tag').textContent='UCAM · MFP · INGLÉS';
+    h1.innerHTML='<span class="h1-grad2">Iniciación a la Investigación</span>';
+    sub.textContent='70 preguntas · Unidades 1–4';
+  }
+}
+
+function showScreen(s){
+  document.getElementById('home').style.display   = s==='home'   ? '' : 'none';
+  document.getElementById('quiz').style.display   = s==='quiz'   ? '' : 'none';
+  document.getElementById('results').classList.toggle('show', s==='results');
+  document.getElementById('review').style.display = s==='review' ? 'block' : 'none';
+  if(s==='home'){
+    // reset header
+    document.querySelector('.app-tag').className='app-tag both';
+    document.querySelector('.app-tag').textContent='UCAM · MFP · INGLÉS';
+    document.querySelector('h1').innerHTML='<span class="h1-grad-both">Quiz de Repaso</span>';
+    document.querySelector('.app-sub').textContent='Máster Universitario en Formación del Profesorado';
+  }
+}
+
+function loadQ(){
+  answered = false;
+  const bank = getBank();
+  const qi = order[current];
+  const q = bank[qi];
+  const c = getColor();
+  const isAuto = q.src==='auto';
+  const letters=['A','B','C'];
+
+  document.getElementById('q-num').className = 'qnum '+c;
+  document.getElementById('q-num').innerHTML =
+    `PREGUNTA ${current+1} / ${order.length}` +
+    (isAuto ? ' <span class="badge-auto">★ autoevaluación</span>' : '');
+  document.getElementById('q-text').textContent = q.q;
+
+  const optsDiv = document.getElementById('opts');
+  optsDiv.innerHTML='';
+  q.opts.forEach((opt,i)=>{
+    const btn = document.createElement('button');
+    btn.className='opt '+c;
+    btn.innerHTML=`<span class="ol">${letters[i]}</span><span class="ot">${opt}</span>`;
+    btn.onclick=()=>selectAnswer(i,qi);
+    optsDiv.appendChild(btn);
+  });
+
+  document.getElementById('feedback').className='fb';
+  document.getElementById('feedback').innerHTML='';
+  document.getElementById('btn-next').classList.remove('show');
+
+  const pct = Math.round((current/order.length)*100);
+  document.getElementById('prog-fill').style.width = Math.max(pct,2)+'%';
+  document.getElementById('prog-txt').textContent = `Pregunta ${current+1} de ${order.length}`;
+  document.getElementById('prog-pct').textContent = pct+'%';
+  document.getElementById('s-ok').textContent = ok;
+  document.getElementById('s-er').textContent = err;
+  document.getElementById('s-pe').textContent = order.length - current;
+
+  const card = document.getElementById('q-card');
+  card.style.animation='none'; card.offsetHeight; card.style.animation='';
+}
+
+function selectAnswer(chosen, qi){
+  if(answered) return;
+  answered = true;
+  const bank = getBank();
+  const q = bank[qi];
+  const btns = document.querySelectorAll('.opt');
+  const isOk = chosen===q.ans;
+
+  if(isOk) ok++; else { err++; failedPool.push(qi); }
+  userAnswers.push({qi, chosen, isOk});
+
+  btns.forEach((btn,i)=>{
+    btn.disabled=true;
+    if(i===q.ans) btn.classList.add('correct');
+    else if(i===chosen&&!isOk) btn.classList.add('wrong');
+    else btn.classList.add('neutral');
+  });
+
+  const fb = document.getElementById('feedback');
+  fb.className='fb show '+(isOk?'fok':'fer');
+  fb.innerHTML=`<strong>${isOk?'✓ Correcto':'✗ Incorrecto'}</strong>${q.exp}`;
+
+  const btnNext = document.getElementById('btn-next');
+  btnNext.classList.add('show');
+  btnNext.textContent = current===order.length-1 ? 'Ver resultado →' : 'Siguiente →';
+}
+
+document.getElementById('btn-next').onclick = ()=>{
+  current++;
+  if(current>=order.length) showResults();
+  else loadQ();
+};
+
+function showResults(){
+  showScreen('results');
+  const pct = Math.round((ok/order.length)*100);
+  const sc = document.getElementById('res-score');
+  sc.textContent = `${ok}/${order.length}`;
+  sc.className = pct>=80?'res-score hi':pct>=50?'res-score mid':'res-score low';
+
+  const labels=['¡Perfecto! Dominas la materia al completo.','¡Muy bien! Tienes un sólido dominio del tema.','Bien, repasa los conceptos fallados.','Necesitas repasar con más profundidad.','Te recomendamos releer los apuntes.'];
+  document.getElementById('res-label').textContent = pct===100?labels[0]:pct>=80?labels[1]:pct>=60?labels[2]:pct>=40?labels[3]:labels[4];
+
+  document.getElementById('r-ok').textContent = ok;
+  document.getElementById('r-er').textContent = err;
+  document.getElementById('r-pct').textContent = pct+'%';
+
+  const c = getColor();
+  document.getElementById('rbtn-restart').className = 'rbtn restart '+c;
+
+  const modeLabels = {all:'Banco completo',auto:'Solo Autoevaluación',new:'Solo Apuntes'};
+  const subjLabel = subj==='innov'?'Innovación':'Investigación';
+  document.getElementById('res-tag').textContent = `${subjLabel} · ${modeLabels[mode]}`;
+  document.getElementById('res-tag').className = 'app-tag '+(subj==='innov'?'t1':'t2');
+
+  document.getElementById('prog-fill').style.width='100%';
+  document.getElementById('prog-pct').textContent='100%';
+
+  const retryBtn = document.getElementById('rbtn-retry');
+  if(failedPool.length>0){
+    retryBtn.style.display='block';
+    retryBtn.textContent=`🔁 Repetir ${failedPool.length} fallada${failedPool.length>1?'s':''}`;
+  } else {
+    retryBtn.style.display='none';
+  }
+}
+
+function showReview(){
+  showScreen('review');
+  const bank = getBank();
+  const list = document.getElementById('rev-list');
+  list.innerHTML='';
+  userAnswers.forEach(({qi,chosen,isOk},idx)=>{
+    const q = bank[qi];
+    const div = document.createElement('div');
+    div.className='rev-item '+(isOk?'rok':'rer');
+    const subjBadge = `<span class="rev-subj-badge ${subj==='innov'?'s1':'s2'}">${subj==='innov'?'Innovación':'Investigación'}</span>`;
+    div.innerHTML=`
+      <div class="rs">${isOk?'✓ Correcta':'✗ Incorrecta'} · P.${idx+1}${q.src==='auto'?' <span style="color:var(--warn)">★</span>':''}${subjBadge}</div>
+      <div class="rq">${q.q}</div>
+      <div class="ra">Correcta: <span>${q.opts[q.ans]}</span>${!isOk?`<br>Tu respuesta: ${q.opts[chosen]}`:''}
+      </div>`;
+    list.appendChild(div);
+  });
+}
+
+function backToResults(){ showScreen('results'); }
+
+// Init
+showScreen('home');
+</script>
+</body>
+</html>
